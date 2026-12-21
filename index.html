@@ -528,7 +528,7 @@ pre.ascii{font:11px/1.1 var(--mono);color:#be185d;margin:0 0 10px;display:inline
       <div class="pg push" id="pgDetail"><div class="pad center">
         <div class="nav" style="position:relative"><button class="back" data-back>‹ Back</button></div>
         <div class="biglogo bflogo"></div><h2>Boyfriend</h2><p class="mut">Premium · Member since 1 week ago</p>
-        <span class="chip red status" id="dStatus">Expired today</span>
+        <span class="chip red status" id="dStatus">Expiring</span>
         <div class="card list">
           <div class="row"><span>Plan</span><b>Premium</b></div>
           <div class="row"><span>Subscriber</span><b id="subName">my girlfriend</b></div>
@@ -554,7 +554,7 @@ pre.ascii{font:11px/1.1 var(--mono);color:#be185d;margin:0 0 10px;display:inline
       <div class="ghud"><b id="hudName">for you ♡</b><span id="hud2">rotation 000.00°   bloom 0%</span><span id="hud3">letters 0</span></div>
       <div class="gcap" id="gcap">tap to pause · drag to turn it · pinch to zoom</div>
       <div class="gctl"><button id="gcPlay" title="pause / play">❚❚</button><button id="gcSpeed" title="speed">1×</button><button id="gcSpin" title="auto-rotate">⟳</button><button id="gcClose" class="off" title="close-ups">◎</button><button id="gcIn" title="zoom in">+</button><button id="gcOut" title="zoom out">−</button><button id="gcView" title="reset view">⌖</button><button id="gcReplay" title="replay intro">↺</button></div><button class="btn pri gbtn" id="gbtn">Continue</button></div>
-    <div class="banner" id="banner"><div class="lg bflogo"></div><div class="t"><div><span>BOYFRIEND+ PAY</span><span>now</span></div><b id="bnT">Subscription expired</b><span id="bnB">Your boyfriend subscription has expired. Tap to renew.</span></div></div>
+    <div class="banner" id="banner"><div class="lg bflogo"></div><div class="t"><div><span>BOYFRIEND+ PAY</span><span>now</span></div><b id="bnT">Subscription expiring</b><span id="bnB">Your boyfriend subscription expires tomorrow at 8:00 AM. Tap to renew.</span></div></div>
     <div class="layer" id="layer"></div>
     <div class="rlayer" id="rlayer"><div class="printer"><span>BF+ PRINTER</span><span class="led ok"></span></div><div class="rscroll" id="rscroll"><div class="paper" id="paper"></div><div id="ractions"></div></div></div>
     <div class="toast" id="toast"></div>
@@ -1211,6 +1211,10 @@ class Scene{
   const P=new URLSearchParams(location.search),HER=(P.get('name')||'').trim().slice(0,24);
   const dev=$('device'),pay=$('pay'),home=$('home'),bf=$('bf'),stub=$('stub'),layer=$('layer'),rl=$('rlayer'),toastEl=$('toast'),banner=$('banner');
   let paid=false,bannerDone=false,bannerTimer=0,chosen=null,giftOn=false;
+  function ex(){const n=new Date(),EXP=new Date(2026,11,22,8,0,0),d0=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),dd=Math.round((d0(EXP)-d0(n))/864e5),gone=n>=EXP;
+    const day=dd===0?'today':dd===1?'tomorrow':dd===-1?'yesterday':(dd>1&&dd<7)?EXP.toLocaleDateString('en-US',{weekday:'long'}):EXP.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    const at=day+' at 8:00 AM',sh=day+' 8:00 AM',verb=gone?'expired':'expires';
+    return{gone,at,sh,verb,title:gone?'Subscription expired':'Subscription expiring',msg:'Your boyfriend subscription '+verb+' '+at+'. Tap to renew.',chip:(gone?'Expired ':'Expires ')+sh}} /* expiry = Tue Dec 22 2026, 8:00 AM (viewer local time); wording follows today's date */
 
   /* ---- phone by default (even on PC); tablet UI only on a real tablet or ?ui=tablet ---- */
   const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1,force=P.get('ui');
@@ -1298,7 +1302,7 @@ class Scene{
     else if(a.bf)inner='<i id="bfIconI"></i>';else inner='<i class="'+(a.full?'full':'')+'" style="'+(a.bg?'background:'+a.bg:'')+'">'+a.svg+'</i>';
     b.innerHTML=inner+(label?a.n:'');const bc=badgeCount(a.n);if(bc>0){const bi=b.querySelector('i'),sp=document.createElement('span');sp.className='badge';sp.dataset.bd=a.n;sp.textContent=bc;bi.appendChild(sp)}b.addEventListener('click',()=>tapApp(a,b));return b}
   var homeReady=false,homeKey='';
-  function wgt(){const e=$('wTime');if(!e)return;const d=new Date();e.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');$('wDay').textContent=d.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase();$('wDate').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric'});const st=$('wSt');st.textContent=paid?'Boyfriend+ · Active ♥':'Boyfriend+ · Expired';st.className=paid?'ok':'bad'}
+  function wgt(){const e=$('wTime');if(!e)return;const d=new Date();e.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');$('wDay').textContent=d.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase();$('wDate').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric'});const st=$('wSt');st.textContent=paid?'Boyfriend+ · Active ♥':(ex().gone?'Boyfriend+ · Expired':'Boyfriend+ · Expiring');st.className=paid?'ok':'bad'}
   function renderHome(){const hp=$('hpages'),probe=document.createElement('div');probe.className='hgrid';hp.appendChild(probe);
     const cs=getComputedStyle(probe),cols=cs.gridTemplateColumns.split(' ').length,rows=cs.gridTemplateRows.split(' ').length;probe.remove();
     const key=cols+'x'+rows;if(key===homeKey)return;homeKey=key;const keep=hp.scrollLeft;hp.querySelectorAll('.hgrid').forEach(x=>x.remove());
@@ -1430,11 +1434,11 @@ class Scene{
       msgEl.addEventListener('click',()=>{msgEl.classList.remove('in');if(giftOn)closeGift();openMsg()});dev.appendChild(msgEl)}
     msgEl.querySelector('.mtxt').textContent=text;msgEl.classList.remove('in');void msgEl.offsetWidth;msgEl.classList.add('in');sfx.ding();
     return sleep(ms).then(()=>msgEl.classList.remove('in'))}
-  new IntersectionObserver(e=>{if(e[0].intersectionRatio>.5&&!bannerDone&&!paid){bannerDone=true;setTimeout(()=>{if(!bf.classList.contains('open'))showBanner('Subscription expired','Your boyfriend subscription has expired. Tap to renew.')},1400)}},{threshold:[.5]}).observe(pay);
+  new IntersectionObserver(e=>{if(e[0].intersectionRatio>.5&&!bannerDone&&!paid){bannerDone=true;setTimeout(()=>{if(!bf.classList.contains('open'))showBanner(ex().title,ex().msg)},1400)}},{threshold:[.5]}).observe(pay);
 
   /* ---- not responding + escalating banners ---- */
   var lockdn=false;let nrN=0,frz=false,nrT=0;const nr=$('nr');
-  const ESC=[['Subscription expired','Your Boyfriend+ subscription has expired. Tap to renew.'],['Renewal needed','Renew Boyfriend+ to keep using your apps.'],['Apps will be limited','Some apps are about to be limited. Please renew now.'],['Final reminder','Renew Boyfriend+ now to avoid restrictions on all apps.'],['Action required','Your apps are being restricted. Renew Boyfriend+ to restore access.']];
+  const ESC=[{get 0(){return ex().title},get 1(){return ex().msg}},['Renewal needed','Renew Boyfriend+ to keep using your apps.'],['Apps will be limited','Some apps are about to be limited. Please renew now.'],['Final reminder','Renew Boyfriend+ now to avoid restrictions on all apps.'],['Action required','Your apps are being restricted. Renew Boyfriend+ to restore access.']];
   const NRM=['The app has stopped responding.','Still not responding.','Boyfriend+ needs to be renewed to continue.','Apps are being restricted until you renew Boyfriend+.','All apps are restricted. Renew Boyfriend+ to continue.'];
   function frozen(a){if(frz)return;frz=true;audio();const k=a.cal?'<b style="color:#111;font:300 40px var(--ui)">'+new Date().getDate()+'</b>':a.svg;
     nr.innerHTML='<div class="nr-l" style="background:'+(a.full?'#fff':'#f2f2f7')+'"><div class="nri" style="background:'+(a.cal?'#fff':a.bg||'')+'">'+k+'</div></div>';nr.classList.add('on');hideBanner();sb('dark');home.style.opacity='0';
@@ -1479,7 +1483,7 @@ class Scene{
   function renderLists(){
     [['listHome',3],['listSubs',9]].forEach(([id,n])=>{const el=$(id);el.innerHTML='';
       const r=document.createElement('div');r.className='row';
-      r.innerHTML='<div class="lg bflogo"></div><div class="t"><b>Boyfriend</b><small>'+(paid?'Premium · '+PLANS[chosen].short:'Premium · expired today')+'</small></div>'+(paid?'<span class="chip green">Active</span>':'<span class="chip red">Renew</span>');
+      r.innerHTML='<div class="lg bflogo"></div><div class="t"><b>Boyfriend</b><small>'+(paid?'Premium · '+PLANS[chosen].short:'Premium · '+ex().verb+' '+ex().sh)+'</small></div>'+(paid?'<span class="chip green">Active</span>':'<span class="chip red">Renew</span>');
       r.addEventListener('click',()=>push('pgDetail'));el.appendChild(r);
       OTHERS.slice(0,n-1).forEach(o=>{const x=document.createElement('div');x.className='row';x.innerHTML='<div class="lg" style="background:'+o[2]+'">'+o[3]+'</div><div class="t"><b>'+o[0]+'</b><small>'+o[1]+'</small></div><span class="chip green">Active</span>';
         x.addEventListener('click',()=>toast('Active — nothing to renew ✓'));el.appendChild(x)})});
@@ -1489,10 +1493,10 @@ class Scene{
   function refresh(){
     const a=$('attn');a.className='attn'+(paid?' ok':'');
     a.innerHTML=paid?'<span class="chip glass">All good</span><h2>Everything is active</h2><p>Your boyfriend subscription is active · '+PLANS[chosen].short+'.</p>'
-      :'<span class="chip glass">Action needed</span><h2>1 subscription expired</h2><p>Your boyfriend subscription expired today. Renew to keep your access.</p><button class="btn white" id="attnBtn">Review</button>';
+      :'<span class="chip glass">Action needed</span><h2>'+(ex().gone?'Subscription expired':'Subscription expiring soon')+'</h2><p>Your boyfriend subscription '+ex().verb+' '+ex().at+'. Renew to keep your access.</p><button class="btn white" id="attnBtn">Review</button>';
     const ab=$('attnBtn');if(ab)ab.addEventListener('click',()=>push('pgDetail'));
-    const st=$('dStatus');st.className='chip status '+(paid?'green':'red');st.textContent=paid?'Active · '+PLANS[chosen].short:'Expired today';
-    $('dNext').textContent=paid?(PLANS[chosen].days?new Date(Date.now()+PLANS[chosen].days*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Never'):'—';$('renewBtn').style.display=paid?'none':'block';$('cancelBtn').style.display=paid?'block':'none';$('resetLink').style.display=paid?'block':'none';
+    const st=$('dStatus');st.className='chip status '+(paid?'green':'red');st.textContent=paid?'Active · '+PLANS[chosen].short:ex().chip;
+    $('dNext').textContent=paid?(PLANS[chosen].days?new Date(Date.now()+PLANS[chosen].days*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Never'):(ex().gone?'—':ex().sh);$('renewBtn').style.display=paid?'none':'block';$('cancelBtn').style.display=paid?'block':'none';$('resetLink').style.display=paid?'block':'none';
     renderLists();setBrand();
   }
   $('renewBtn').addEventListener('click',()=>{audio();resetCard();push('pgCheckout');setTimeout(zoomOut,450)});
@@ -1625,7 +1629,7 @@ class Scene{
     msgTok++;msgStarted=false;msgList=[];msgUnread=0;msgOpened=false;if(giftApp){APPS.splice(APPS.indexOf(giftApp),1);giftApp=null;homeKey='';renderHome()}paid=false;nrN=0;freeN=0;phBadge=6;bfCount=1;unlockAll();chosen=null;bannerDone=true;giftOn=false;$('gift').classList.remove('on');window.GIFT.stop();unzoom();
     rl.classList.remove('on');layer.innerHTML='';layer.classList.remove('on');ract.innerHTML='';paper.innerHTML='';
     document.querySelectorAll('.pg.push.in').forEach(p=>p.classList.remove('in'));showTab('Home');resetCard();goHome();refresh();
-    setTimeout(()=>showBanner('Subscription expired','Your boyfriend subscription has expired. Tap to renew.'),1200)}
+    setTimeout(()=>showBanner(ex().title,ex().msg),1200)}
 
   /* ---- card: the phone zooms out, you swipe the card across the phone ---- */
   const card=$('card'),lcd=$('lcd');
